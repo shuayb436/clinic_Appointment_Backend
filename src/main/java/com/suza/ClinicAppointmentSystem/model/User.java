@@ -1,6 +1,9 @@
 package com.suza.ClinicAppointmentSystem.model;
 
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -28,4 +31,9 @@ public class User {
     private Role role;
 
     private boolean active;
+
+    // one user can have many notifications
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    private List<Notification> notifications =
+            new ArrayList<>();
 }

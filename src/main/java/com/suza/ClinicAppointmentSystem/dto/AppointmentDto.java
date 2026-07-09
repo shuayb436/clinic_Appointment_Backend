@@ -14,11 +14,17 @@ public class AppointmentDto {
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long id;
-
+    
     private LocalDate appointmentDate;
-
+    
     private LocalTime appointmentTime;
-
+    
+//     This prevents users from sending:
+// {
+//     "appointmentStatus":"APPROVED"
+// }
+// during booking.
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private AppointmentStatus appointmentStatus;
 
     private String reason;

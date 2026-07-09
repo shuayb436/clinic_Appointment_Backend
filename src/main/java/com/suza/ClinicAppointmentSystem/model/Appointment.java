@@ -11,7 +11,7 @@ import lombok.Data;
 @Data   
 @Entity
 @Table(name = "appointments")
-public class Appointment {
+public class Appointment extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,4 +38,14 @@ public class Appointment {
     private Doctor doctor;
 
 }
+// with baseEntity
+// Now every table automatically has:
+// created_at
+// updated_at
+
+// Example:
+// appointments table:
+
+// id	date	    status	 created_at	 updated_at
+// 1	2026-07-10	PENDING	 2026-07-09	 2026-07-09
 

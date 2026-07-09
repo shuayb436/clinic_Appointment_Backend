@@ -8,7 +8,7 @@ import lombok.Data;
 @Data
 @Entity
 @Table(name = "medical_records")
-public class MedicalRecord {
+public class MedicalRecord extends BaseEntity {
 
    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -27,41 +27,112 @@ public class AppointmentController {
     
     private final AppointmentService appointmentService;
 
-    @PostMapping
-    public AppointmentDto createAppoinment(@RequestBody AppointmentDto dto){
-        return appointmentService.createAppoinment(dto);
-    }
+    // @PostMapping
+    // public AppointmentDto createAppoinment(@RequestBody AppointmentDto dto){
+    //     return appointmentService.createAppoinment(dto);
+    // }
 //@RequestBody AppointmentDto dto= dto ni variable kinakuja kwa user kinachokuja
-// lazima kifanane na appoimetn ni kma data type example int x 10, kma dto ina name date
+// lazima kifanane na appoimetn ni kma data type example int x =10, kma dto ina name date
 //bx appointment ifanane lzm iwe na name na date 
  
-    @GetMapping
-    public List<AppointmentDto> getAllAppointment() {
-        return appointmentService.getAllAppointment();
-    }
-    //getallAppointment  hii ni mathod AppointmentDto hii ni retrun kma ni int x 10 alafu madhali tunachuku all ndan y method hatupitishi parameter
-    //alafu return inarejesha nini jina la tuliodeclare appointmentService juu alafu ile method ambayo tyr ipo kweny services kitakachorejeshwa kitapit hpo
-    //mara nyingi return ifanane saw saw na AppointmentDto  
 
+// ==========================
+    // PATIENT
+    // ==========================
+
+    // Book Appointment
+    @PostMapping
+    public AppointmentDto bookAppointment(@RequestBody AppointmentDto dto) {
+        return appointmentService.bookAppointment(dto);
+    }
+
+    
+
+    // View one appointment
     @GetMapping("/{id}")
     public AppointmentDto getAppointmentById(@PathVariable Long id) {
         return appointmentService.getAppointmentById(id);
     }
     //id maanake achukue kwa kutumia id @PathViriable maaanek kianchipita marameter inayokua ni id na chini yke inapita(id) inapelek kweny services km value ni id
 
-    @PutMapping("/{id}")
-    public AppointmentDto editAppointmentById(@PathVariable Long id, @RequestBody AppointmentDto dto) {
-        return appointmentService.editAppointmentById(id,dto);
+
+     // View patient's appointments
+    @GetMapping("/patient/{patientId}")
+    public List<AppointmentDto> getAppointmentsByPatient(
+            @PathVariable Long patientId) {
+
+        return appointmentService.getAppointmentsByPatient(patientId);
     }
-    //uki delete lazm kwa id alafu lazima itafutwe id gn alagu ipite body kitu gn kinakujma kuappdate kweny lile body
+
+     // Cancel appointment
+    @PutMapping("/{id}/cancel")
+    public AppointmentDto cancelAppointment(
+            @PathVariable Long id) {
+
+        return appointmentService.cancelAppointment(id);
+    }
+
+    // @PutMapping("/{id}")
+    // public AppointmentDto editAppointmentById(@PathVariable Long id, @RequestBody AppointmentDto dto) {
+    //     return appointmentService.editAppointmentById(id,dto);
+    // }
+  
+    // ==========================
+    // DOCTOR
+    // ==========================
+
+    // View doctor's appointments
+    @GetMapping("/doctor/{doctorId}")
+    public List<AppointmentDto> getAppointmentsByDoctor(
+            @PathVariable Long doctorId) {
+
+        return appointmentService.getAppointmentsByDoctor(doctorId);
+    }
+
+    // Approve appointment
+    @PutMapping("/{id}/approve")
+    public AppointmentDto approveAppointment(
+            @PathVariable Long id) {
+
+        return appointmentService.approveAppointment(id);
+    }
+
+    // Reject appointment
+    @PutMapping("/{id}/reject")
+    public AppointmentDto rejectAppointment(
+            @PathVariable Long id) {
+
+        return appointmentService.rejectAppointment(id);
+    }
+
+    // Complete appointment
+    @PutMapping("/{id}/complete")
+    public AppointmentDto completeAppointment(
+            @PathVariable Long id) {
+
+        return appointmentService.completeAppointment(id);
+    }
+
+
+    // ==========================
+    // ADMIN
+    // ==========================
+
+    // View all appointments
+    @GetMapping
+    public List<AppointmentDto> getAllAppointments() {
+        return appointmentService.getAllAppointments();
+    }
+    //getallAppointment  hii ni mathod AppointmentDto hii ni retrun kma ni int x 10 alafu madhali tunachuku all ndan y method hatupitishi parameter
+    //alafu return inarejesha nini jina la tuliodeclare appointmentService juu alafu ile method ambayo tyr ipo kweny services kitakachorejeshwa kitapit hpo
+    //mara nyingi return ifanane saw saw na AppointmentDto 
+
+    // Delete appointment
+      //uki delete lazm kwa id alafu lazima itafutwe id gn alagu ipite body kitu gn kinakujma kuappdate kweny lile body
     @DeleteMapping("/{id}")
     public String deleteAppointment(@PathVariable Long id){
         appointmentService.deleteAppointment(id);
         return "Appointment deleted successfully";
     }
 
-    // @DeleteMapping("/{id}")
-    // public Void deleteAppointment(@PathVariable Long id){
-    //     appointmentService.deleteAppointment(id);
-    // }
 }
