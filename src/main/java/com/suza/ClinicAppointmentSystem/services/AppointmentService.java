@@ -1,5 +1,6 @@
 package com.suza.ClinicAppointmentSystem.services;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -11,9 +12,11 @@ import com.suza.ClinicAppointmentSystem.dto.AppointmentDto;
 import com.suza.ClinicAppointmentSystem.enums.AppointmentStatus;
 import com.suza.ClinicAppointmentSystem.model.Appointment;
 import com.suza.ClinicAppointmentSystem.model.Doctor;
+import com.suza.ClinicAppointmentSystem.model.DoctorSchedule;
 import com.suza.ClinicAppointmentSystem.model.Patient;
 import com.suza.ClinicAppointmentSystem.repository.AppointmentRepository;
 import com.suza.ClinicAppointmentSystem.repository.DoctorRepository;
+import com.suza.ClinicAppointmentSystem.repository.DoctorScheduleRepository;
 import com.suza.ClinicAppointmentSystem.repository.PatientRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -22,260 +25,285 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AppointmentService {
 
-    private final AppointmentRepository appointmentRepository;
-    private final PatientRepository patientRepository;
-    private final DoctorRepository doctorRepository;
-    private final ModelMapper modelMapper;
-    private final NotificationService notificationService;
+        private final AppointmentRepository appointmentRepository;
 
-    // ==========================
-    // PATIENT
-    // ==========================
+        private final PatientRepository patientRepository;
 
-    // Book Appointment(2. Appointment Validation Rules:
-    // Rule 1: Patient cannot book past datesRule
-    // 2: Doctor cannot have two appointments same time)
-    public AppointmentDto bookAppointment(AppointmentDto dto) {
+        private final DoctorRepository doctorRepository;
 
-        // Check date
-        if (dto.getAppointmentDate()
-                .isBefore(LocalDate.now())) {
+        private final DoctorScheduleRepository doctorScheduleRepository;
 
-            throw new RuntimeException(
-                    "Cannot book appointment in the past");
+        private final ModelMapper modelMapper;
+
+        private final NotificationService notificationService;
+
+        // ==========================
+        // PATIENT
+        // ==========================
+
+        // Patient books an appointment
+        // Patient books an appointment
+        public AppointmentDto bookAppointment(AppointmentDto dto) {
+
+                // Prevent booking past dates
+                if (dto.getAppointmentDate().isBefore(LocalDate.now())) {
+                        throw new RuntimeException("Cannot book appointment in the past");
+                }
+
+                // Get the day of the selected appointment
+                DayOfWeek day = dto.getAppointmentDate().getDayOfWeek();
+
+                // Find doctor's schedule for that day
+                List<DoctorSchedule> schedules = doctorScheduleRepository.findByDoctorIdAndDayOfWeek(
+                                dto.getDoctorId(), day);
+
+                // Check whether the selected time is inside doctor's working hours
+                boolean available = schedules.stream()
+                                .anyMatch(schedule -> !dto.getAppointmentTime().isBefore(schedule.getStartTime())
+                                                &&
+                                                !dto.getAppointmentTime().isAfter(schedule.getEndTime()));
+
+                // Stop booking if doctor is unavailable
+                if (!available) {
+                        throw new RuntimeException("Doctor is not available at this time");
+                }
+
+                // Check whether doctor already has another appointment
+                boolean exists = appointmentRepository.existsByDoctorIdAndAppointmentDateAndAppointmentTime(
+                                dto.getDoctorId(),
+                                dto.getAppointmentDate(),
+                                dto.getAppointmentTime());
+
+                // Prevent double booking
+                if (exists) {
+                        throw new RuntimeException("Doctor already has appointment at this time");
+                }
+
+                // Find patient
+                Patient patient = patientRepository.findById(dto.getPatientId())
+                                .orElseThrow(() -> new RuntimeException("Patient not found"));
+
+                // Find doctor
+                Doctor doctor = doctorRepository.findById(dto.getDoctorId())
+                                .orElseThrow(() -> new RuntimeException("Doctor not found"));
+
+                // Convert DTO to Entity
+                Appointment appointment = modelMapper.map(dto, Appointment.class);
+
+                // Link patient
+                appointment.setPatient(patient);
+
+                // Link doctor
+                appointment.setDoctor(doctor);
+
+                // Every new appointment starts as PENDING
+                appointment.setAppointmentStatus(AppointmentStatus.PENDING);
+
+                // Save appointment
+                Appointment saved = appointmentRepository.save(appointment);
+
+                // Return DTO
+                return mapToDto(saved);
         }
 
-        // Check doctor availability
+        // Patient views all their appointments
+        public List<AppointmentDto> getAppointmentsByPatient(Long patientId) {
 
-        boolean exists = appointmentRepository
-                .existsByDoctorIdAndAppointmentDateAndAppointmentTime(
-                        dto.getDoctorId(),
-                        dto.getAppointmentDate(),
-                        dto.getAppointmentTime());
-
-        if (exists) {
-
-            throw new RuntimeException(
-                    "Doctor already has appointment at this time");
-
+                // Find appointments by patient and convert to DTO
+                return appointmentRepository.findByPatientId(patientId)
+                                .stream()
+                                .map(this::mapToDto)
+                                .collect(Collectors.toList());
         }
 
-        Patient patient = patientRepository.findById(dto.getPatientId())
-                .orElseThrow(() -> new RuntimeException("Patient not found"));
+        // Patient cancels appointment
+        public AppointmentDto cancelAppointment(Long id) {
 
-        Doctor doctor = doctorRepository.findById(dto.getDoctorId())
-                .orElseThrow(() -> new RuntimeException("Doctor not found"));
+                // Find appointment
+                Appointment appointment = appointmentRepository.findById(id)
+                                .orElseThrow(() -> new IllegalStateException("Appointment not found"));
 
-        Appointment appointment = modelMapper.map(dto, Appointment.class);
+                // Only pending appointments can be cancelled
+                if (appointment.getAppointmentStatus() != AppointmentStatus.PENDING) {
+                        throw new IllegalStateException("Only pending appointments can be cancelled.");
+                }
 
-        appointment.setPatient(patient);
+                // Change status
+                appointment.setAppointmentStatus(AppointmentStatus.CANCELLED);
 
-        appointment.setDoctor(doctor);
+                // Save changes
+                Appointment updated = appointmentRepository.save(appointment);
 
-        // default status
-        appointment.setAppointmentStatus(
-                AppointmentStatus.PENDING);
+                // Notify doctor
+                notificationService.sendNotification(
+                                appointment.getDoctor().getUser(),
+                                "Patient cancelled an appointment");
 
-        Appointment saved = appointmentRepository.save(appointment);
-
-        return mapToDto(saved);
-
-    }
-
-    // View patient's appointments
-    public List<AppointmentDto> getAppointmentsByPatient(Long patientId) {
-
-        return appointmentRepository.findByPatientId(patientId)
-                .stream()
-                .map(appoint -> mapToDto(appoint))
-                .collect(Collectors.toList());
-    }
-
-    // Cancel appointment
-    public AppointmentDto cancelAppointment(Long id) {
-
-        Appointment appointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalStateException("Appointment not found"));
-
-        if (appointment.getAppointmentStatus() != AppointmentStatus.PENDING) {
-            throw new IllegalStateException("Only pending appointments can be cancelled.");
+                // Return updated appointment
+                return mapToDto(updated);
         }
 
-        appointment.setAppointmentStatus(AppointmentStatus.CANCELLED);
+        // ==========================
+        // DOCTOR
+        // ==========================
 
-        Appointment updated = appointmentRepository.save(appointment);
+        // Doctor views all assigned appointments
+        public List<AppointmentDto> getAppointmentsByDoctor(Long doctorId) {
 
-        notificationService.sendNotification(
-
-                appointment.getDoctor().getUser(),
-
-                "Patient cancelled an appointment"
-
-        );
-
-        return mapToDto(updated);
-    }
-
-    // ==========================
-    // DOCTOR
-    // ==========================
-
-    // View doctor's appointments
-    public List<AppointmentDto> getAppointmentsByDoctor(Long doctorId) {
-
-        return appointmentRepository.findByDoctorId(doctorId)
-                .stream()
-                .map(appoint -> mapToDto(appoint))
-                .collect(Collectors.toList());
-    }
-
-    // Approve appointment
-    public AppointmentDto approveAppointment(Long id) {
-
-        Appointment appointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalStateException("Appointment not found"));
-
-        if (appointment.getAppointmentStatus() != AppointmentStatus.PENDING) {
-
-            throw new IllegalStateException(
-                    "Only pending appointment can be approved");
-
+                // Find appointments by doctor and convert to DTO
+                return appointmentRepository.findByDoctorId(doctorId)
+                                .stream()
+                                .map(this::mapToDto)
+                                .collect(Collectors.toList());
         }
 
-        appointment.setAppointmentStatus(
-                AppointmentStatus.APPROVED);
+        // Doctor approves appointment
+        public AppointmentDto approveAppointment(Long id) {
 
-        Appointment saved = appointmentRepository.save(appointment);
+                // Find appointment
+                Appointment appointment = appointmentRepository.findById(id)
+                                .orElseThrow(() -> new IllegalStateException("Appointment not found"));
 
-        // notify patient
-        notificationService.sendNotification(
+                // Only pending appointments can be approved
+                if (appointment.getAppointmentStatus() != AppointmentStatus.PENDING) {
+                        throw new IllegalStateException("Only pending appointment can be approved");
+                }
 
-                appointment.getPatient().getUser(),
+                // Update appointment status
+                appointment.setAppointmentStatus(AppointmentStatus.APPROVED);
 
-                "Your appointment was approved"
+                // Save appointment
+                Appointment saved = appointmentRepository.save(appointment);
 
-        );
+                // Notify patient
+                notificationService.sendNotification(
+                                appointment.getPatient().getUser(),
+                                "Your appointment was approved");
 
-        return mapToDto(saved);
-
-    }
-
-    // Reject appointment
-    public AppointmentDto rejectAppointment(Long id) {
-
-        Appointment appointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalStateException("Appointment not found"));
-
-        if (appointment.getAppointmentStatus() != AppointmentStatus.PENDING) {
-
-            throw new IllegalStateException(
-                    "Only pending appointment can be rejected");
-
+                // Return updated appointment
+                return mapToDto(saved);
         }
 
-        appointment.setAppointmentStatus(
-                AppointmentStatus.REJECTED);
+        // Doctor rejects appointment
+        public AppointmentDto rejectAppointment(Long id) {
 
-        Appointment saved = appointmentRepository.save(appointment);
+                // Find appointment
+                Appointment appointment = appointmentRepository.findById(id)
+                                .orElseThrow(() -> new IllegalStateException("Appointment not found"));
 
-        notificationService.sendNotification(
+                // Only pending appointments can be rejected
+                if (appointment.getAppointmentStatus() != AppointmentStatus.PENDING) {
+                        throw new IllegalStateException("Only pending appointment can be rejected");
+                }
 
-                appointment.getPatient().getUser(),
+                // Update appointment status
+                appointment.setAppointmentStatus(AppointmentStatus.REJECTED);
 
-                "Your appointment was rejected"
+                // Save appointment
+                Appointment saved = appointmentRepository.save(appointment);
 
-        );
+                // Notify patient
+                notificationService.sendNotification(
+                                appointment.getPatient().getUser(),
+                                "Your appointment was rejected");
 
-        return mapToDto(saved);
-
-    }
-
-    // Complete appointment
-    public AppointmentDto completeAppointment(Long id) {
-
-        Appointment appointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalStateException("Appointment not found"));
-
-        if (appointment.getAppointmentStatus() != AppointmentStatus.APPROVED) {
-            throw new IllegalStateException("Only approved appointments can be completed.");
+                // Return updated appointment
+                return mapToDto(saved);
         }
 
-        appointment.setAppointmentStatus(AppointmentStatus.COMPLETED);
+        // Doctor marks appointment as completed
+        public AppointmentDto completeAppointment(Long id) {
 
-        Appointment saved = appointmentRepository.save(appointment);
+                // Find appointment
+                Appointment appointment = appointmentRepository.findById(id)
+                                .orElseThrow(() -> new IllegalStateException("Appointment not found"));
 
-        notificationService.sendNotification(
+                // Only approved appointments can be completed
+                if (appointment.getAppointmentStatus() != AppointmentStatus.APPROVED) {
+                        throw new IllegalStateException("Only approved appointments can be completed.");
+                }
 
-                appointment.getPatient().getUser(),
+                // Update appointment status
+                appointment.setAppointmentStatus(AppointmentStatus.COMPLETED);
 
-                "Your appointment has been completed"
+                // Save appointment
+                Appointment saved = appointmentRepository.save(appointment);
 
-        );
+                // Notify patient
+                notificationService.sendNotification(
+                                appointment.getPatient().getUser(),
+                                "Your appointment has been completed");
 
-        return mapToDto(saved);
-    }
-
-    // ==========================
-    // SHARED
-    // ==========================
-
-    public AppointmentDto getAppointmentById(Long id) {
-
-        Appointment appointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalStateException("Appointment not found"));
-
-        return mapToDto(appointment);
-    }
-
-    // ==========================
-    // ADMIN
-    // ==========================
-
-    public List<AppointmentDto> getAllAppointments() {
-
-        return appointmentRepository.findAll()
-                .stream()
-                .map(appoint -> mapToDto(appoint))
-                .collect(Collectors.toList());
-    }
-
-    public void deleteAppointment(Long id) {
-
-        Appointment appointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalStateException("Appointment not found"));
-
-        appointmentRepository.delete(appointment);
-    }
-
-    // ==========================
-    // ENTITY -> DTO
-    // ==========================
-
-    private AppointmentDto mapToDto(Appointment appointment) {
-
-        AppointmentDto dto = modelMapper.map(appointment, AppointmentDto.class);
-
-        if (appointment.getPatient() != null) {
-
-            dto.setPatientId(
-                    appointment.getPatient().getId());
-
-        }
-        // or
-        // dto.setPatientId(appointment.getPatient().getId()); -> this can throw an
-        // error if patient or doctor is null:, with if (appointment.getPatient() != null){},
-        // (This avoids NullPointerException.) we check if patient or doctor is
-        // null before getting the id, so it will not throw an error
-
-        if (appointment.getDoctor() != null) {
-
-            dto.setDoctorId(
-                    appointment.getDoctor().getId());
-
+                // Return updated appointment
+                return mapToDto(saved);
         }
 
-        return dto;
+        // ==========================
+        // SHARED
+        // ==========================
 
-    }
+        // View single appointment
+        // View one appointment
+        public AppointmentDto getAppointmentById(Long id) {
+
+                // Find appointment
+                Appointment appointment = appointmentRepository.findById(id)
+                                .orElseThrow(() -> new IllegalStateException("Appointment not found"));
+
+                // Return DTO
+                return mapToDto(appointment);
+        }
+
+        // ==========================
+        // ADMIN
+        // ==========================
+
+        // Admin views all appointments
+        // Admin views all appointments
+        public List<AppointmentDto> getAllAppointments() {
+
+                // Get all appointments and convert to DTO
+                return appointmentRepository.findAll()
+                                .stream()
+                                .map(this::mapToDto)
+                                .collect(Collectors.toList());
+        }
+
+        // Admin deletes appointment
+        // Admin deletes an appointment
+        public void deleteAppointment(Long id) {
+
+                // Find appointment
+                Appointment appointment = appointmentRepository.findById(id)
+                                .orElseThrow(() -> new IllegalStateException("Appointment not found"));
+
+                // Delete appointment
+                appointmentRepository.delete(appointment);
+        }
+
+        // ==========================
+        // ENTITY TO DTO
+        // ==========================
+
+        // Convert Appointment entity to DTO
+        // Convert Entity to DTO
+        private AppointmentDto mapToDto(Appointment appointment) {
+
+                // Convert common fields
+                AppointmentDto dto = modelMapper.map(appointment, AppointmentDto.class);
+
+                // Set patient id
+                if (appointment.getPatient() != null) {
+                        dto.setPatientId(appointment.getPatient().getId());
+                }
+
+                // Set doctor id
+                if (appointment.getDoctor() != null) {
+                        dto.setDoctorId(appointment.getDoctor().getId());
+                }
+
+                // Return DTO
+                return dto;
+        }
 
 }
