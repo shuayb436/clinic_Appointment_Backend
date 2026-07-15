@@ -31,7 +31,12 @@ public class DoctorDto {
     // reverse r/ship
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private List<Long> appointmentIds;//dto tunavuta kutumia id sio class kwasababu doctor akivuta apptmnt anavuta kwa id awez kupt appntm nzima
+
     //dto tunaeka id
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private List<Long> medicalRecordIds;
+
+    // @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    // private List<DoctorScheduleDto> doctorSchedules;
+    
 }

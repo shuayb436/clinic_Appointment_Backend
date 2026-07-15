@@ -25,4 +25,6 @@ public class MedicalRecordDto {
     private Long patientId;
 
     private Long doctorId;
+
+    private Long appointmentId;
 }

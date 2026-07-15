@@ -5,7 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data
-@AllArgsConstructor
+@AllArgsConstructor //parameterized constructor
 public class RegisterResponse {
 
     private Long userId;
@@ -17,4 +17,14 @@ public class RegisterResponse {
     private Role role;
 
     private String message;
+
+    // public RegisterResponse(Long userId, String firstName, String email, Role role, String message) {
+    //     this.userId = userId;
+    //     this.firstName = firstName;
+    //     this.email = email;
+    //     this.role = role;
+    //     this.message = message;
+    // }
+
+    
 }

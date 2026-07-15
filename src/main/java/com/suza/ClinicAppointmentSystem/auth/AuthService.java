@@ -93,12 +93,12 @@ public class AuthService {
         throw new RuntimeException("Invalid email or password");
     }
 
-    if (!user.isActive()) {
+    if (!user.isActive()) {//isActive n kma get and set but bollean ina tumia isActive
 
         throw new RuntimeException("Account is inactive");
     }
 
-    return new LoginResponse(
+    return new LoginResponse(//unatengeneza object bila y kutumia virible
             user.getId(),
             user.getFirstName(),
             user.getLastName(),
@@ -122,4 +122,26 @@ public class AuthService {
 //   "dateOfBirth": "1998-05-14",
 //   "address": "Stone Town, Zanzibar",
 //   "bloodGroup": "A+"
+// }
+// {
+//   "firstName": "Salim",
+//   "lastName": "Juma",
+//   "email": "salim.juma@gmail.com",
+//   "phone": "0789456123",
+//   "password": "Salim@123",
+//   "gender": "Male",
+//   "dateOfBirth": "1993-11-07",
+//   "address": "Chukwani, Zanzibar",
+//   "bloodGroup": "B+"
+// }
+// {
+//   "firstName": "Fatma",
+//   "lastName": "Ali",
+//   "email": "fatma.ali@gmail.com",
+//   "phone": "0778123456",
+//   "password": "Fatma@123",
+//   "gender": "Female",
+//   "dateOfBirth": "2000-03-21",
+//   "address": "Mwera, Zanzibar",
+//   "bloodGroup": "O-"
 // }

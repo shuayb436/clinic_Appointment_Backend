@@ -104,7 +104,6 @@ public class PatientService {
 
 
 
-// [
 //   {
 //     "firstName": "John",
 //     "lastName": "Mushi",
@@ -115,7 +114,7 @@ public class PatientService {
 //     "address": "Arusha, Tanzania",
 //     "bloodGroup": "O+",
 //     "registrationDate": "2026-07-08"
-//   },
+//   }
 //   {
 //     "firstName": "Aisha",
 //     "lastName": "Mohamed",
@@ -126,7 +125,7 @@ public class PatientService {
 //     "address": "Zanzibar, Tanzania",
 //     "bloodGroup": "A+",
 //     "registrationDate": "2026-07-08"
-//   },
+//   }
 //   {
 //     "firstName": "Peter",
 //     "lastName": "Joseph",
@@ -137,7 +136,7 @@ public class PatientService {
 //     "address": "Dodoma, Tanzania",
 //     "bloodGroup": "B-",
 //     "registrationDate": "2026-07-08"
-//   },
+//   }
 //   {
 //     "firstName": "Neema",
 //     "lastName": "Kassim",
@@ -149,4 +148,25 @@ public class PatientService {
 //     "bloodGroup": "AB+",
 //     "registrationDate": "2026-07-08"
 //   }
-// ]
+// {
+//   "firstName": "Fatma",
+//   "lastName": "Ali",
+//   "email": "fatma.ali@gmail.com",
+//   "phone": "0756123456",
+//   "password": "Fatma@123",
+//   "gender": "Female",
+//   "dateOfBirth": "1996-03-18",
+//   "address": "Mwera, Zanzibar",
+//   "bloodGroup": "O+"
+// }
+// {
+//   "firstName": "Salim",
+//   "lastName": "Juma",
+//   "email": "salim.juma@gmail.com",
+//   "phone": "0789456123",
+//   "password": "Salim@123",
+//   "gender": "Male",
+//   "dateOfBirth": "1993-11-07",
+//   "address": "Chukwani, Zanzibar",
+//   "bloodGroup": "B+"
+// }

@@ -1,16 +1,16 @@
-package com.suza.ClinicAppointmentSystem.repository;
+// package com.suza.ClinicAppointmentSystem.repository;
 
-import java.time.DayOfWeek;
-import java.util.List;
+// import java.time.DayOfWeek;
+// import java.util.List;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+// import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.suza.ClinicAppointmentSystem.model.DoctorSchedule;
+// import com.suza.ClinicAppointmentSystem.model.DoctorSchedule;
 
-public interface DoctorScheduleRepository extends JpaRepository<DoctorSchedule, Long>{
+// public interface DoctorScheduleRepository extends JpaRepository<DoctorSchedule, Long>{
 
-    List<DoctorSchedule> findByDoctorId(Long doctorId);
+//     List<DoctorSchedule> findByDoctorId(Long doctorId);
 
-    List<DoctorSchedule> findByDoctorIdAndDayOfWeek(Long doctorId, DayOfWeek dayOfWeek);
+//     List<DoctorSchedule> findByDoctorIdAndDayOfWeek(Long doctorId, DayOfWeek dayOfWeek);
 
-}
+// }

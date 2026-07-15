@@ -31,9 +31,8 @@ public class Doctor extends BaseEntity{
     @OneToMany(mappedBy = "doctor", cascade = CascadeType.ALL)
     private List<Appointment> appointments = new ArrayList<>();//hizi hujazi ni read only lzm ikajazwe appointment
 
-
-
     // One doctor can create many medical records
     @OneToMany(mappedBy = "doctor", cascade = CascadeType.ALL)
     private List<MedicalRecord> medicalRecords = new ArrayList<>();
+
 }

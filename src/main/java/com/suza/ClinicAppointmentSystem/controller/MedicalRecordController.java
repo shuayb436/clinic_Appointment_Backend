@@ -10,6 +10,7 @@ import com.suza.ClinicAppointmentSystem.services.MedicalRecordService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@CrossOrigin(origins = "http://localhost:5173")
 @RequestMapping("/api/v1/medical-record")
 @RequiredArgsConstructor
 public class MedicalRecordController {

@@ -6,14 +6,16 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import com.suza.ClinicAppointmentSystem.enums.AppointmentStatus;
 import com.suza.ClinicAppointmentSystem.model.Appointment;
 
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
 
-    boolean existsByDoctorIdAndAppointmentDateAndAppointmentTime(
+    boolean existsByDoctorIdAndAppointmentDateAndAppointmentTimeAndAppointmentStatus(
             Long doctorId,
-            LocalDate date,
-            LocalTime time);
+            LocalDate appointmentDate,
+            LocalTime appointmentTime,
+            AppointmentStatus statuses);
 
     List<Appointment> findByPatientId(Long patientId);
 

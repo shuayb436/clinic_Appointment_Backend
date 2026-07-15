@@ -11,7 +11,8 @@ import lombok.RequiredArgsConstructor;
 
 
 @RestController
-@RequestMapping("/api/v1/admin")
+@CrossOrigin(origins = "http://localhost:5173") 
+@RequestMapping("/api/v1/admin")//endpoint ndio sawa saw na api
 @RequiredArgsConstructor
 public class AdminController {
 

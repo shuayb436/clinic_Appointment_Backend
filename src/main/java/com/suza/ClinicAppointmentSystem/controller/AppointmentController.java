@@ -2,6 +2,7 @@ package com.suza.ClinicAppointmentSystem.controller;
 
 import java.util.List;
 
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,12 +16,12 @@ import com.suza.ClinicAppointmentSystem.dto.AppointmentDto;
 import com.suza.ClinicAppointmentSystem.services.AppointmentService;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PutMapping;
 
 
 
 @RestController
+@CrossOrigin(origins = "http://localhost:5173") 
 @RequestMapping("/api/v1/appointment")
 @RequiredArgsConstructor
 public class AppointmentController {
@@ -58,9 +59,7 @@ public class AppointmentController {
 
      // View patient's appointments
     @GetMapping("/patient/{patientId}")
-    public List<AppointmentDto> getAppointmentsByPatient(
-            @PathVariable Long patientId) {
-
+    public List<AppointmentDto> getAppointmentsByPatient(@PathVariable Long patientId) {
         return appointmentService.getAppointmentsByPatient(patientId);
     }
 

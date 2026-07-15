@@ -7,9 +7,12 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
 import com.suza.ClinicAppointmentSystem.dto.MedicalRecordDto;
+import com.suza.ClinicAppointmentSystem.enums.AppointmentStatus;
+import com.suza.ClinicAppointmentSystem.model.Appointment;
 import com.suza.ClinicAppointmentSystem.model.Doctor;
 import com.suza.ClinicAppointmentSystem.model.MedicalRecord;
 import com.suza.ClinicAppointmentSystem.model.Patient;
+import com.suza.ClinicAppointmentSystem.repository.AppointmentRepository;
 import com.suza.ClinicAppointmentSystem.repository.DoctorRepository;
 import com.suza.ClinicAppointmentSystem.repository.MedicalRecordRepository;
 import com.suza.ClinicAppointmentSystem.repository.PatientRepository;
@@ -20,159 +23,203 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class MedicalRecordService {
 
-    private final MedicalRecordRepository medicalRecordRepository;
-    private final PatientRepository patientRepository;
-    private final DoctorRepository doctorRepository;
-    private final ModelMapper modelMapper;
+        private final MedicalRecordRepository medicalRecordRepository;
 
-    // ==========================
-    // CREATE
-    // ==========================
+        private final PatientRepository patientRepository;
 
-    public MedicalRecordDto createMedicalRecord(MedicalRecordDto dto) {
+        private final DoctorRepository doctorRepository;
 
-        Patient patient = patientRepository.findById(dto.getPatientId())
-                .orElseThrow(() -> new RuntimeException("Patient not found"));
+        private final AppointmentRepository appointmentRepository;
 
-        Doctor doctor = doctorRepository.findById(dto.getDoctorId())
-                .orElseThrow(() -> new RuntimeException("Doctor not found"));
+        private final ModelMapper modelMapper;
 
-        MedicalRecord medicalRecord = modelMapper.map(dto, MedicalRecord.class);
+        // ==========================
+        // CREATE MEDICAL RECORD
+        // ==========================
 
-        medicalRecord.setPatient(patient);
-        medicalRecord.setDoctor(doctor);
+        public MedicalRecordDto createMedicalRecord(MedicalRecordDto dto) {
 
-        MedicalRecord savedMedicalRecord =
-                medicalRecordRepository.save(medicalRecord);
+                // Find appointment
+                Appointment appointment = appointmentRepository.findById(dto.getAppointmentId())
+                                .orElseThrow(() -> new RuntimeException("Appointment not found"));
 
-        return mapToDTO(savedMedicalRecord);
-    }
+                // Only completed appointments can create medical records
+                if (appointment.getAppointmentStatus() != AppointmentStatus.COMPLETED) {
 
-    // ==========================
-    // ADMIN
-    // ==========================
+                        throw new RuntimeException(
+                                        "Medical record can only be created for completed appointments");
+                }
 
-    public List<MedicalRecordDto> getAllMedicalRecord() {
+                // Prevent duplicate medical record
+                if (appointment.getMedicalRecord() != null) {
 
-        return medicalRecordRepository.findAll()
-                .stream()
-                .map(this::mapToDTO)
-                .collect(Collectors.toList());
-    }
+                        throw new RuntimeException(
+                                        "Medical record already exists for this appointment");
+                }
 
-    // ==========================
-    // GET BY ID
-    // ==========================
+                // Get patient from appointment
+                Patient patient = appointment.getPatient();
 
-    public MedicalRecordDto getMedicalRecordById(Long id) {
+                // Get doctor from appointment
+                Doctor doctor = appointment.getDoctor();
 
-        MedicalRecord medicalRecord =
-                medicalRecordRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Medical Record not found"));
+                // Convert DTO -> Entity
+                MedicalRecord medicalRecord = modelMapper.map(dto, MedicalRecord.class);
 
-        return mapToDTO(medicalRecord);
-    }
+                // Set relationships
+                medicalRecord.setPatient(patient);
 
-    // ==========================
-    // PATIENT
-    // ==========================
+                medicalRecord.setDoctor(doctor);
 
-    public List<MedicalRecordDto> getMedicalRecordsByPatient(Long patientId) {
+                medicalRecord.setAppointment(appointment);
 
-        Patient patient = patientRepository.findById(patientId)
-                .orElseThrow(() ->
-                        new RuntimeException("Patient not found"));
+                MedicalRecord saved = medicalRecordRepository.save(medicalRecord);
 
-        return patient.getMedicalRecords()
-                .stream()
-                .map(this::mapToDTO)
-                .collect(Collectors.toList());
-    }
+                return mapToDTO(saved);
 
-    // ==========================
-    // DOCTOR
-    // ==========================
-
-    public List<MedicalRecordDto> getMedicalRecordsByDoctor(Long doctorId) {
-
-        Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() ->
-                        new RuntimeException("Doctor not found"));
-
-        return doctor.getMedicalRecords()
-                .stream()
-                .map(this::mapToDTO)
-                .collect(Collectors.toList());
-    }
-
-    // ==========================
-    // UPDATE
-    // ==========================
-
-    public MedicalRecordDto editMedicalRecordById(Long id,
-                                                  MedicalRecordDto dto) {
-
-        MedicalRecord existingMedicalRecord =
-                medicalRecordRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Medical Record not found"));
-
-        // Update only non-null fields
-        modelMapper.map(dto, existingMedicalRecord);
-
-        if (dto.getPatientId() != null) {
-
-            Patient patient = patientRepository.findById(dto.getPatientId())
-                    .orElseThrow(() ->
-                            new RuntimeException("Patient not found"));
-
-            existingMedicalRecord.setPatient(patient);
         }
 
-        if (dto.getDoctorId() != null) {
+        // ==========================
+        // GET ALL
+        // ==========================
 
-            Doctor doctor = doctorRepository.findById(dto.getDoctorId())
-                    .orElseThrow(() ->
-                            new RuntimeException("Doctor not found"));
+        public List<MedicalRecordDto> getAllMedicalRecord() {
 
-            existingMedicalRecord.setDoctor(doctor);
+                return medicalRecordRepository.findAll()
+                                .stream()
+                                .map(this::mapToDTO)
+                                .collect(Collectors.toList());
+
         }
 
-        MedicalRecord updatedMedicalRecord =
-                medicalRecordRepository.save(existingMedicalRecord);
+        // ==========================
+        // GET BY ID
+        // ==========================
 
-        return mapToDTO(updatedMedicalRecord);
-    }
+        public MedicalRecordDto getMedicalRecordById(Long id) {
 
-    // ==========================
-    // DELETE
-    // ==========================
+                MedicalRecord record = medicalRecordRepository.findById(id)
+                                .orElseThrow(() -> new RuntimeException(
+                                                "Medical Record not found"));
 
-    public void deleteMedicalRecordById(Long id) {
+                return mapToDTO(record);
 
-        MedicalRecord medicalRecord =
-                medicalRecordRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Medical Record not found"));
+        }
 
-        medicalRecordRepository.delete(medicalRecord);
-    }
+        // ==========================
+        // PATIENT RECORDS
+        // ==========================
 
-    // ==========================
-    // ENTITY -> DTO
-    // ==========================
+        public List<MedicalRecordDto> getMedicalRecordsByPatient(Long patientId) {
 
-    private MedicalRecordDto mapToDTO(MedicalRecord medicalRecord) {
+                Patient patient = patientRepository.findById(patientId)
+                                .orElseThrow(() -> new RuntimeException(
+                                                "Patient not found"));
 
-        MedicalRecordDto dto =
-                modelMapper.map(medicalRecord, MedicalRecordDto.class);
+                return patient.getMedicalRecords()
+                                .stream()
+                                .map(this::mapToDTO)
+                                .collect(Collectors.toList());
 
-        dto.setPatientId(medicalRecord.getPatient().getId());
+        }
 
-        dto.setDoctorId(medicalRecord.getDoctor().getId());
+        // ==========================
+        // DOCTOR RECORDS
+        // ==========================
 
-        return dto;
-    }
+        public List<MedicalRecordDto> getMedicalRecordsByDoctor(Long doctorId) {
+
+                Doctor doctor = doctorRepository.findById(doctorId)
+                                .orElseThrow(() -> new RuntimeException(
+                                                "Doctor not found"));
+
+                return doctor.getMedicalRecords()
+                                .stream()
+                                .map(this::mapToDTO)
+                                .collect(Collectors.toList());
+
+        }
+
+        // ==========================
+        // UPDATE
+        // ==========================
+
+        public MedicalRecordDto editMedicalRecordById(
+                        Long id,
+                        MedicalRecordDto dto) {
+
+                MedicalRecord existing = medicalRecordRepository.findById(id)
+                                .orElseThrow(() -> new RuntimeException(
+                                                "Medical Record not found"));
+
+                // Update normal fields only
+                modelMapper.map(dto, existing);
+
+                MedicalRecord updated = medicalRecordRepository.save(existing);
+
+                return mapToDTO(updated);
+
+        }
+
+        // ==========================
+        // DELETE
+        // ==========================
+
+        public void deleteMedicalRecordById(Long id) {
+
+                MedicalRecord record = medicalRecordRepository.findById(id)
+                                .orElseThrow(() -> new RuntimeException(
+                                                "Medical Record not found"));
+
+                medicalRecordRepository.delete(record);
+
+        }
+
+        // ==========================
+        // ENTITY -> DTO
+        // ==========================
+
+        private MedicalRecordDto mapToDTO(
+                        MedicalRecord medicalRecord) {
+
+                MedicalRecordDto dto = modelMapper.map(
+                                medicalRecord,
+                                MedicalRecordDto.class);
+
+                if (medicalRecord.getPatient() != null) {
+
+                        dto.setPatientId(
+                                        medicalRecord.getPatient().getId());
+
+                }
+
+                if (medicalRecord.getDoctor() != null) {
+
+                        dto.setDoctorId(
+                                        medicalRecord.getDoctor().getId());
+
+                }
+
+                if (medicalRecord.getAppointment() != null) {
+
+                        dto.setAppointmentId(
+                                        medicalRecord.getAppointment().getId());
+
+                }
+
+                return dto;
+
+        }
 
 }
+
+// {
+//   "diagnosis": "Mild cardiac arrhythmia detected during routine examination",
+//   "treatment": "Lifestyle modification advice, regular heart monitoring, and follow-up consultation",
+//   "prescription": "Atenolol 50mg once daily",
+//   "notes": "Patient advised to reduce stress, maintain a healthy diet, exercise regularly, and return for follow-up after 3 months",
+//   "visitDate": "2026-07-20",
+//   "patientId": 1,
+//   "doctorId": 1,
+//   "appointmentId": 1
+// }

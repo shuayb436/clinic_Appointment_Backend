@@ -20,6 +20,7 @@ public class NotificationService {
     private final NotificationRepository notificationRepository;
     private final ModelMapper modelMapper;
 
+    // save user notification with the message sent
     public void sendNotification(User user, String message) {
 
         Notification notification = new Notification();
@@ -28,45 +29,35 @@ public class NotificationService {
 
         notification.setMessage(message);
 
-        notification.setReadStatus(false);
-
         notificationRepository.save(notification);
 
     }
 
     // get user's notifications
-    public List<NotificationDto> getUserNotifications(
-            Long userId) {
-
+    public List<NotificationDto> getUserNotifications(Long userId) {
         return notificationRepository
                 .findByUserId(userId)
                 .stream()
-                .map(this::mapToDTO)
+                .map(n->mapToDTO(n))
                 .collect(Collectors.toList());
 
     }
 
-    // mark notification as read
-    public NotificationDto markAsRead(Long id) {
 
-        Notification notification = notificationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Notification not found"));
 
-        notification.setReadStatus(true);
+    // Convert Notification Entity to Notification DTO
+    private NotificationDto mapToDTO(Notification notification) {
 
-        return mapToDTO(
-                notificationRepository.save(notification));
+        // Convert normal fields
+        NotificationDto dto = modelMapper.map(notification,NotificationDto.class);
 
-    }
+        // Add user id from relationship
+        if (notification.getUser() != null) {
+            dto.setUserId(notification.getUser().getId());
 
-    private NotificationDto mapToDTO(
-            Notification notification) {
+        }
 
-        return modelMapper.map(
-                notification,
-                NotificationDto.class);
-
+        return dto;
     }
 
 }

@@ -10,6 +10,7 @@ import com.suza.ClinicAppointmentSystem.services.NotificationService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
+@CrossOrigin(origins = "http://localhost:5173")
 @RequestMapping("/api/v1/notification")
 @RequiredArgsConstructor
 public class NotificationController {
@@ -18,22 +19,10 @@ public class NotificationController {
 
     // Patient/Doctor/Admin view notifications
     @GetMapping("/user/{userId}")
-    public List<NotificationDto> getUserNotifications(
-            @PathVariable Long userId) {
-
-        return notificationService
-                .getUserNotifications(userId);
+    public List<NotificationDto> getUserNotifications(@PathVariable Long userId) {
+        return notificationService.getUserNotifications(userId);
 
     }
 
-    // mark notification read
-    @PutMapping("/{id}/read")
-    public NotificationDto markAsRead(
-            @PathVariable Long id) {
-
-        return notificationService
-                .markAsRead(id);
-
-    }
 
 }

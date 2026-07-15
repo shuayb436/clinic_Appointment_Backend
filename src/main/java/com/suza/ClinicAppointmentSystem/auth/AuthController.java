@@ -15,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 
 
 @RestController
+// @CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin("*")
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 public class AuthController {

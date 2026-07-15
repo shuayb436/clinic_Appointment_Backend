@@ -18,10 +18,6 @@ public class Notification extends BaseEntity {
     private String message;
 
 
-    // false = unread
-    // true = already read
-    private boolean readStatus;
-
 
     @ManyToOne
     @JoinColumn(name = "user_id")

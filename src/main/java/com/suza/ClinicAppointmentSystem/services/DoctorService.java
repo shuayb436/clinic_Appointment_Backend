@@ -21,7 +21,6 @@ public class DoctorService {
     private final ModelMapper modelMapper;
 
     public List<DoctorDto> getAllDoctors() {
-
         return doctorRepository.findAll()
                 .stream()// Stream allows us to process every item in a list one by one.
                 .map(doctor -> mapToDTO(doctor))
@@ -67,33 +66,20 @@ public class DoctorService {
 
         // Get User information
         if (doctor.getUser() != null) {
-
-            dto.setFirstName(
-                    doctor.getUser().getFirstName());
-
-            dto.setLastName(
-                    doctor.getUser().getLastName());
-
-            dto.setEmail(
-                    doctor.getUser().getEmail());
-
-            dto.setPhone(
-                    doctor.getUser().getPhone());
+            dto.setFirstName(doctor.getUser().getFirstName());//getuser ana object zima lkn .getfirstname anachukua name t
+            dto.setLastName(doctor.getUser().getLastName());
+            dto.setEmail(doctor.getUser().getEmail());
+            dto.setPhone(doctor.getUser().getPhone());
 
         }
 
         // appointments ids
 
         dto.setAppointmentIds(
-
                 doctor.getAppointments()
-
                         .stream()
-
                         .map(a -> a.getId())
-
                         .collect(Collectors.toList())
-
         );
 
         // medical records ids
