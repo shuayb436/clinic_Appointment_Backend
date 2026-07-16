@@ -51,7 +51,7 @@ public class MedicalRecordService {
                 }
 
                 // Prevent duplicate medical record
-                if (appointment.getMedicalRecord() != null) {
+                if (appointment.getMedicalRecord() != null) {//kwa sabab 1 to 1 je haijajazwa
 
                         throw new RuntimeException(
                                         "Medical record already exists for this appointment");
@@ -206,8 +206,7 @@ public class MedicalRecordService {
         // ENTITY -> DTO
         // ==========================
 
-        private MedicalRecordDto mapToDTO(
-                        MedicalRecord medicalRecord) {
+        private MedicalRecordDto mapToDTO(MedicalRecord medicalRecord) {
 
                 MedicalRecordDto dto = modelMapper.map(
                                 medicalRecord,

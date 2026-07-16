@@ -51,8 +51,9 @@ public class AppointmentService {
 
                 // Prevent double booking: another patient cannot book the doctor if an APPROVED
                 // appointment already exists at this time.
-                boolean exists = appointmentRepository // laangalie docto huyo1 unaetak kueka kwa cku ile n kwatime hiyo je anapointment aliy approve yoyot
-                                .existsByDoctorIdAndAppointmentDateAndAppointmentTimeAndAppointmentStatus( 
+                boolean exists = appointmentRepository // laangalie docto huyo1 unaetak kueka kwa cku ile n kwatime hiyo
+                                                       // je anapointment aliy approve yoyot
+                                .existsByDoctorIdAndAppointmentDateAndAppointmentTimeAndAppointmentStatus(
                                                 dto.getDoctorId(),
                                                 dto.getAppointmentDate(),
                                                 dto.getAppointmentTime(),
@@ -64,7 +65,8 @@ public class AppointmentService {
                 }
 
                 // Find patient
-                Patient patient = patientRepository.findById(dto.getPatientId())
+                Patient patient = patientRepository.findById(dto.getPatientId())// inaenda kuangalia je rules y fk yumo
+                                                                                // kweny table
                                 .orElseThrow(() -> new IllegalStateException("Patient not found"));
 
                 // Find doctor
@@ -147,7 +149,7 @@ public class AppointmentService {
         // ==========================
 
         // Doctor views all assigned appointments
-        public List<AppointmentDto> getAppointmentsByDoctor(Long doctorId) {
+        public List<AppointmentDto> getAppointmentsByDoctor(Long doctorId) {// doctor appointment zke zote
 
                 // Find appointments by doctor and convert to DTO
                 return appointmentRepository.findByDoctorId(doctorId)

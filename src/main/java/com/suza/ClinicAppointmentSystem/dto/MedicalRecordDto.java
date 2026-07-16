@@ -22,9 +22,9 @@ public class MedicalRecordDto {
 
     private LocalDate visitDate;
 
-    private Long patientId;
+    private Long patientId;//nani unamuandikia mdrecord mgonjwa
 
-    private Long doctorId;
+    private Long doctorId;//kwa doctor gn
 
-    private Long appointmentId;
+    private Long appointmentId;//apt gn 
 }

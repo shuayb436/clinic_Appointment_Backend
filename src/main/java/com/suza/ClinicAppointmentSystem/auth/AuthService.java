@@ -155,17 +155,6 @@ public class AuthService {
 // "bloodGroup": "A+"
 // }
 // {
-// "firstName": "Salim",
-// "lastName": "Juma",
-// "email": "salim.juma@gmail.com",
-// "phone": "0789456123",
-// "password": "Salim@123",
-// "gender": "Male",
-// "dateOfBirth": "1993-11-07",
-// "address": "Chukwani, Zanzibar",
-// "bloodGroup": "B+"
-// }
-// {
 // "firstName": "Fatma",
 // "lastName": "Ali",
 // "email": "fatma.ali@gmail.com",

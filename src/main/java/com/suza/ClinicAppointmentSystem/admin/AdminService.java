@@ -202,6 +202,13 @@ public class AdminService {
 // "phone": "0657845601",
 // "password": "12345678"
 // }
+// {
+// "firstName": "Haji",
+// "lastName": "Abdulla",
+// "email": "haji@gmail.com",
+// "phone": "0657845602",
+// "password": "12345678"
+// }
 // doctors
 // {
 // "firstName": "John",
