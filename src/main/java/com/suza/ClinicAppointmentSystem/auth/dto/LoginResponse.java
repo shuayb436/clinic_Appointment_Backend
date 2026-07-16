@@ -1,6 +1,7 @@
 package com.suza.ClinicAppointmentSystem.auth.dto;
 
 import com.suza.ClinicAppointmentSystem.model.Role;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -9,6 +10,9 @@ import lombok.Data;
 public class LoginResponse {
 
     private Long userId;
+
+    // Patient ID, Doctor ID or Admin(User) ID
+    private Long roleId;
 
     private String firstName;
 

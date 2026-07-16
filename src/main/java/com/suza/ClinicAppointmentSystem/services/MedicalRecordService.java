@@ -144,21 +144,48 @@ public class MedicalRecordService {
         // UPDATE
         // ==========================
 
-        public MedicalRecordDto editMedicalRecordById(
-                        Long id,
-                        MedicalRecordDto dto) {
+        // ==========================
+        // UPDATE
+        // ==========================
 
+        public MedicalRecordDto editMedicalRecordById(Long id, MedicalRecordDto dto) {
+
+                // Find existing medical record
                 MedicalRecord existing = medicalRecordRepository.findById(id)
-                                .orElseThrow(() -> new RuntimeException(
-                                                "Medical Record not found"));
+                                .orElseThrow(() -> new RuntimeException("Medical Record not found"));
 
-                // Update normal fields only
-                modelMapper.map(dto, existing);
+                // Get the appointment linked to this medical record
+                Appointment appointment = existing.getAppointment();
+
+                if (appointment == null) {
+                        throw new RuntimeException(
+                                        "Medical record is not linked to any appointment");
+                }
+
+                // Only completed appointments can have edited medical records
+                if (appointment.getAppointmentStatus() != AppointmentStatus.COMPLETED) {
+                        throw new RuntimeException(
+                                        "Medical record can only be edited for completed appointments");
+                }
+
+                // Ensure the doctor editing is the same doctor assigned
+                if (dto.getDoctorId() != null &&
+                                !appointment.getDoctor().getId().equals(dto.getDoctorId())) {
+
+                        throw new RuntimeException(
+                                        "Only the assigned doctor can edit this medical record");
+                }
+
+                // Update only editable fields
+                existing.setDiagnosis(dto.getDiagnosis());
+                existing.setTreatment(dto.getTreatment());
+                existing.setPrescription(dto.getPrescription());
+                existing.setNotes(dto.getNotes());
+                existing.setVisitDate(dto.getVisitDate());
 
                 MedicalRecord updated = medicalRecordRepository.save(existing);
 
                 return mapToDTO(updated);
-
         }
 
         // ==========================
@@ -214,12 +241,14 @@ public class MedicalRecordService {
 }
 
 // {
-//   "diagnosis": "Mild cardiac arrhythmia detected during routine examination",
-//   "treatment": "Lifestyle modification advice, regular heart monitoring, and follow-up consultation",
-//   "prescription": "Atenolol 50mg once daily",
-//   "notes": "Patient advised to reduce stress, maintain a healthy diet, exercise regularly, and return for follow-up after 3 months",
-//   "visitDate": "2026-07-20",
-//   "patientId": 1,
-//   "doctorId": 1,
-//   "appointmentId": 1
+// "diagnosis": "Mild cardiac arrhythmia detected during routine examination",
+// "treatment": "Lifestyle modification advice, regular heart monitoring, and
+// follow-up consultation",
+// "prescription": "Atenolol 50mg once daily",
+// "notes": "Patient advised to reduce stress, maintain a healthy diet, exercise
+// regularly, and return for follow-up after 3 months",
+// "visitDate": "2026-07-20",
+// "patientId": 1,
+// "doctorId": 1,
+// "appointmentId": 1
 // }

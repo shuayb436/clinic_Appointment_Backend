@@ -17,7 +17,7 @@ import lombok.RequiredArgsConstructor;
 public class DoctorService {
 
     private final DoctorRepository doctorRepository;
-    
+
     private final ModelMapper modelMapper;
 
     public List<DoctorDto> getAllDoctors() {
@@ -37,14 +37,55 @@ public class DoctorService {
 
     public DoctorDto editDoctorById(Long id, DoctorDto dto) {
 
-        Doctor existingDoctor = doctorRepository.findById(id)
+        // Find doctor
+        Doctor doctor = doctorRepository.findById(id)
                 .orElseThrow(() -> new IllegalStateException("Doctor not found"));
 
-        // SMART PART: only non-null fields will update
-        modelMapper.map(dto, existingDoctor);// anazichukua data zilizo editiwa kwenye dto zilizokuja anazipelekea
-                                             // kwenye existing zinafutwa zinaekwa mpya za dto
+        // ==========================
+        // UPDATE USER INFORMATION
+        // ==========================
 
-        Doctor updatedDoctor = doctorRepository.save(existingDoctor);
+        if (doctor.getUser() != null) {
+
+            if (dto.getFirstName() != null) {
+                doctor.getUser().setFirstName(dto.getFirstName());
+            }
+
+            if (dto.getLastName() != null) {
+                doctor.getUser().setLastName(dto.getLastName());
+            }
+
+            if (dto.getEmail() != null) {
+                doctor.getUser().setEmail(dto.getEmail());
+            }
+
+            if (dto.getPhone() != null) {
+                doctor.getUser().setPhone(dto.getPhone());
+            }
+        }
+
+        // ==========================
+        // UPDATE DOCTOR INFORMATION
+        // ==========================
+
+        if (dto.getSpecialization() != null) {
+            doctor.setSpecialization(dto.getSpecialization());
+        }
+
+        if (dto.getQualification() != null) {
+            doctor.setQualification(dto.getQualification());
+        }
+
+        if (dto.getExperienceYears() != null) {
+            doctor.setExperienceYears(dto.getExperienceYears());
+        }
+
+        if (dto.getRoomNumber() != null) {
+            doctor.setRoomNumber(dto.getRoomNumber());
+        }
+
+        // Save changes
+        Doctor updatedDoctor = doctorRepository.save(doctor);
 
         return mapToDTO(updatedDoctor);
     }
@@ -66,7 +107,8 @@ public class DoctorService {
 
         // Get User information
         if (doctor.getUser() != null) {
-            dto.setFirstName(doctor.getUser().getFirstName());//getuser ana object zima lkn .getfirstname anachukua name t
+            dto.setFirstName(doctor.getUser().getFirstName());// getuser ana object zima lkn .getfirstname anachukua
+                                                              // name t
             dto.setLastName(doctor.getUser().getLastName());
             dto.setEmail(doctor.getUser().getEmail());
             dto.setPhone(doctor.getUser().getPhone());
@@ -79,8 +121,7 @@ public class DoctorService {
                 doctor.getAppointments()
                         .stream()
                         .map(a -> a.getId())
-                        .collect(Collectors.toList())
-        );
+                        .collect(Collectors.toList()));
 
         // medical records ids
 
